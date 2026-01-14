@@ -1,16 +1,17 @@
 require 'json'
+require 'open-uri'
 require 'uri'
 
 module ArchiveAPI
 
   def get_raw_list_from_api url, page_index
-    request_url = URI("https://web.archive.org/cdx/search/xd")
+    request_url = URI("https://web.archive.org/cdx/search/cdx")
     params = [["output", "json"], ["url", url]]
     params += parameters_for_api page_index
     request_url.query = URI.encode_www_form(params)
 
     begin
-      json = JSON.parse(URI(request_url).open.read)
+      json = JSON.parse(URI(request_url).open(archive_request_headers("Accept" => "application/json")).read)
       if (json[0] <=> ["timestamp","original"]) == 0
         json.shift
       end
@@ -18,6 +19,13 @@ module ArchiveAPI
     rescue JSON::ParserError
       []
     end
+  end
+
+  def archive_request_headers extra_headers = {}
+    {
+      "User-Agent" => "WaybackMachineDownloader/#{WaybackMachineDownloader::VERSION}",
+      "Referer" => "https://web.archive.org/"
+    }.merge(extra_headers)
   end
 
   def parameters_for_api page_index

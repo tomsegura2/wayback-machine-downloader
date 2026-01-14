@@ -268,7 +268,9 @@ class WaybackMachineDownloader
         structure_dir_path dir_path
         open(file_path, "wb") do |file|
           begin
-            URI("https://web.archive.org/web/#{file_timestamp}id_/#{file_url}").open("Accept-Encoding" => "plain") do |uri|
+            URI("https://web.archive.org/web/#{file_timestamp}id_/#{file_url}").open(
+              archive_request_headers("Accept-Encoding" => "plain")
+            ) do |uri|
               file.write(uri.read)
             end
           rescue OpenURI::HTTPError => e
